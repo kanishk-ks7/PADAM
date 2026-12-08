@@ -8,6 +8,12 @@ export async function connectDB(uri) {
   mongoose.set('strictQuery', true);
 
   if (process.env.USE_EMBEDDED_MONGO === 'true') {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error(
+        'USE_EMBEDDED_MONGO cannot be enabled in production. Provide a MongoDB Atlas MONGODB_URI instead.'
+      );
+    }
+
     const { MongoMemoryServer } = await import('mongodb-memory-server');
     const dbPath = path.resolve(process.cwd(), '.mongo-data');
     fs.mkdirSync(dbPath, { recursive: true });
@@ -22,15 +28,17 @@ export async function connectDB(uri) {
 
     const embeddedUri = embeddedMongoServer.getUri('padam');
     const connection = await mongoose.connect(embeddedUri);
-    return { connection, mode: 'embedded' };
+    return { connection, mode: 'embedded', host: connection.connection.host };
   }
 
   if (!uri) {
     throw new Error('MONGODB_URI is not defined in environment variables.');
   }
 
-  const connection = await mongoose.connect(uri);
-  return { connection, mode: 'external' };
+  const connection = await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 10000,
+  });
+  return { connection, mode: 'external', host: connection.connection.host };
 }
 
 export async function disconnectDB() {

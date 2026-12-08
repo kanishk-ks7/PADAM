@@ -12,11 +12,17 @@ async function startServer() {
       );
     }
 
-    const { mode } = await connectDB(process.env.MONGODB_URI);
+    if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_ORIGIN) {
+      console.warn(
+        'Warning: CLIENT_ORIGIN is not set in production. Browser CORS requests will be blocked until configured.'
+      );
+    }
+
+    const { mode, host } = await connectDB(process.env.MONGODB_URI);
     console.log(
       mode === 'embedded'
-        ? 'Connected to embedded local MongoDB (persisted in backend/.mongo-data)'
-        : 'Connected to MongoDB'
+        ? `Connected to embedded local MongoDB (${host}, persisted in backend/.mongo-data)`
+        : `Connected to MongoDB (${host})`
     );
 
     const server = app.listen(PORT, () => {

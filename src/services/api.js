@@ -1,5 +1,11 @@
 function resolveApiBaseUrl() {
-  const raw = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '');
+  const configured = import.meta.env.VITE_API_URL;
+  if (import.meta.env.PROD && !configured) {
+    console.warn(
+      'VITE_API_URL is not configured; falling back to /api. Set VITE_API_URL in Vercel to your Render backend URL.'
+    );
+  }
+  const raw = (configured || '/api').trim().replace(/\/+$/, '');
   if (!raw) return '/api';
   if (/^https?:\/\//i.test(raw) && !raw.endsWith('/api')) {
     return `${raw}/api`;

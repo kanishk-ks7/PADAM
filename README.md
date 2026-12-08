@@ -191,7 +191,7 @@ Open **http://localhost:5173/** in your browser.
 2. In [Render](https://render.com/), create a **New Web Service** connected to your repository (or import the included `render.yaml`).
 3. Configure:
    - **Root Directory:** `backend`
-   - **Build Command:** `npm install --omit=dev`
+   - **Build Command:** `npm install` (with `NODE_ENV=production`, `devDependencies` like `mongodb-memory-server` are skipped automatically)
    - **Start Command:** `npm start`
    - **Health Check Path:** `/api/health`
 4. Add **Environment Variables** in Render:

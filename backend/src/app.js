@@ -48,6 +48,14 @@ app.use(
 
 app.use(express.json({ limit: '16kb' }));
 
+app.get('/', (_req, res) => {
+  res.status(200).json({
+    service: 'PADAM API',
+    status: 'ok',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (_req, res) => {
   const dbStates = ['disconnected', 'connected', 'connecting', 'disconnecting'];
   const dbStatus = dbStates[mongoose.connection.readyState] || 'unknown';
